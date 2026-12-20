@@ -18,9 +18,9 @@ function mulberry32(seed) {
   };
 }
 
-test('بنك الأسئلة يحتوي على 20 سؤالاً فريداً و3 خيارات لكل سؤال', () => {
-  assert.equal(QUESTIONS.length, 20);
-  assert.equal(new Set(QUESTIONS.map((question) => question.id)).size, 20);
+test('بنك الأسئلة يحتوي على 30 سؤالاً فريداً و3 خيارات لكل سؤال', () => {
+  assert.equal(QUESTIONS.length, 30);
+  assert.equal(new Set(QUESTIONS.map((question) => question.id)).size, 30);
 
   for (const question of QUESTIONS) {
     assert.equal(typeof question.question, 'string');
@@ -33,12 +33,14 @@ test('بنك الأسئلة يحتوي على 20 سؤالاً فريداً و3 �
   }
 });
 
-test('توزيع الأسئلة على مجموعتين: 10 أسئلة لكل مجموعة', () => {
+test('توزيع الأسئلة على ثلاث مجموعات: 10 أسئلة لكل مجموعة', () => {
   const groupOne = QUESTIONS.filter((q) => q.category === CATEGORIES.medicalEngineering);
   const groupTwo = QUESTIONS.filter((q) => q.category === CATEGORIES.medicalScientific);
+  const groupThree = QUESTIONS.filter((q) => q.category === CATEGORIES.aiDigitalScience);
 
   assert.equal(groupOne.length, 10);
   assert.equal(groupTwo.length, 10);
+  assert.equal(groupThree.length, 10);
   assert.deepEqual(
     groupOne.map((q) => q.id),
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
@@ -46,6 +48,10 @@ test('توزيع الأسئلة على مجموعتين: 10 أسئلة لكل م
   assert.deepEqual(
     groupTwo.map((q) => q.id),
     [11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+  );
+  assert.deepEqual(
+    groupThree.map((q) => q.id),
+    [21, 22, 23, 24, 25, 26, 27, 28, 29, 30],
   );
 });
 
@@ -59,7 +65,7 @@ test('Fisher–Yates يُرجع تبديلاً كاملاً دون تعديل ا
   assert.deepEqual([...shuffled].sort((a, b) => a - b), [...original].sort((a, b) => a - b));
 });
 
-test('كل دورة تعرض جميع الأسئلة العشرين مرة واحدة دون تكرار', () => {
+test('كل دورة تعرض جميع الأسئلة الثلاثين مرة واحدة دون تكرار', () => {
   for (let seed = 1; seed <= 150; seed += 1) {
     const rng = mulberry32(seed);
     let queue = [];
@@ -80,13 +86,13 @@ test('كل دورة تعرض جميع الأسئلة العشرين مرة وا�
         shown.push(result.question.id);
       }
 
-      assert.equal(shown.length, 20);
-      assert.equal(new Set(shown).size, 20, 'لا يُسمح بتكرار أي سؤال داخل الدورة');
+      assert.equal(shown.length, 30);
+      assert.equal(new Set(shown).size, 30, 'لا يُسمح بتكرار أي سؤال داخل الدورة');
       assert.deepEqual(
         [...shown].sort((a, b) => a - b),
-        Array.from({ length: 20 }, (_, index) => index + 1),
+        Array.from({ length: 30 }, (_, index) => index + 1),
       );
-      assert.equal(queue.length, 0, 'يجب أن تنتهي الدورة بعد عرض الأسئلة العشرين');
+      assert.equal(queue.length, 0, 'يجب أن تنتهي الدورة بعد عرض الأسئلة الثلاثين');
     }
   }
 });
@@ -121,10 +127,10 @@ test('لا يتكرر السؤال نفسه مرتين متتاليتين حتى
 test('createQuestionDeck يستبعد أن يكون أول سؤال مساوياً لآخر سؤال عُرض', () => {
   for (let seed = 1; seed <= 200; seed += 1) {
     const rng = mulberry32(seed * 31);
-    for (const previousId of [1, 7, 13, 20]) {
+    for (const previousId of [1, 7, 13, 20, 25, 30]) {
       const deck = createQuestionDeck(QUESTIONS, previousId, rng);
-      assert.equal(deck.length, 20);
-      assert.equal(new Set(deck.map((q) => q.id)).size, 20);
+      assert.equal(deck.length, 30);
+      assert.equal(new Set(deck.map((q) => q.id)).size, 30);
       assert.notEqual(deck[0].id, previousId);
     }
   }
